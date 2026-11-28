@@ -5,10 +5,10 @@ import { logout } from '../features/auth/authSlice'
 import Badge from './Badge'
 
 const roleLabels = {
-  admin: 'Yönetici',
-  doctor: 'Doktor',
-  receptionist: 'Resepsiyonist',
-  patient: 'Hasta',
+  admin: 'Administator',
+  doctor: 'Doctor',
+  receptionist: 'Receptionist',
+  patient: 'Patient',
 }
 
 export default function Navbar() {
