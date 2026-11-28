@@ -159,10 +159,10 @@ export default async function seed() {
           notes: 'Tok karnına alınız.',
         });
       }
-      console.log('Örnek muayene kayıtları ve reçeteler eklendi');
+      console.log('Sample medical records and prescriptions seeded');
     }
 
     await Appointment.insertMany(list);
-    console.log('Örnek doktorlar ve randevular eklendi');
+    console.log('Sample doctors and appointments seeded');
   }
 }
