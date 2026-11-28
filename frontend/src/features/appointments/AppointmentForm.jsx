@@ -108,7 +108,7 @@ export default function AppointmentForm({ doctors, canPickPatient, onSubmit, onC
       </Field>
 
       <div className="form-grid">
-        <Field label="Tarih">
+        <Field label="Date">
           <input
             className="input"
             type="date"
@@ -119,7 +119,7 @@ export default function AppointmentForm({ doctors, canPickPatient, onSubmit, onC
           />
         </Field>
 
-        <Field label="Saat">
+        <Field label="Time">
           <select
             className="select"
             name="slot"
