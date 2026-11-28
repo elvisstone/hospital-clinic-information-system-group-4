@@ -11,7 +11,7 @@ import Prescription from './models/Prescription.js';
 export default async function seed() {
   if ((await User.countDocuments()) === 0) {
     await User.create([
-      { username: 'admin', password: 'admin123', fullName: 'Enes Taş', role: 'admin' },
+      { username: 'admin', password: 'admin123', fullName: 'Administator', role: 'admin' },
       { username: 'doctor', password: 'doctor123', fullName: 'Dr. Ayşe Yılmaz', role: 'doctor' },
       { username: 'reception', password: 'reception123', fullName: 'Mehmet Demir', role: 'receptionist' },
     ]);

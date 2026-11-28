@@ -1,7 +1,11 @@
 import { useEffect, useState } from 'react'
 import { useDispatch, useSelector } from 'react-redux'
 import toast from 'react-hot-toast'
+import { FiPlus, FiEdit2, FiTrash2, FiSave, FiX, FiLoader } from 'react-icons/fi'
 import Navbar from '../../components/Navbar'
+import Modal from '../../components/Modal'
+import Field from '../../components/Field'
+import Badge from '../../components/Badge'
 import {
   fetchMedications,
   createMedication,
@@ -12,13 +16,13 @@ import {
 
 const forms = [
   ['tablet', 'Tablet'],
-  ['capsule', 'Kapsül'],
-  ['syrup', 'Şurup'],
-  ['injection', 'Enjeksiyon'],
-  ['cream', 'Krem/Jel'],
-  ['drops', 'Damla'],
-  ['inhaler', 'İnhaler'],
-  ['other', 'Diğer'],
+  ['capsule', 'Capsule'],
+  ['syrup', 'Syrup'],
+  ['injection', 'Injection'],
+  ['cream', 'Cream/Gel'],
+  ['drops', 'Drops'],
+  ['inhaler', 'Inhaler'],
+  ['other', 'Other'],
 ]
 const formLabel = Object.fromEntries(forms)
 
@@ -48,30 +52,45 @@ function MedicationForm({ medication, onSubmit, onCancel }) {
     }
   }
 
-  const fieldStyle = { display: 'block', width: '100%', marginBottom: 8 }
-
   return (
-    <form
-      onSubmit={handleSubmit}
-      style={{ border: '1px solid #ccc', padding: 16, marginBottom: 16, maxWidth: 400 }}
-    >
-      <h3>{medication ? 'İlacı Düzenle' : 'Yeni İlaç'}</h3>
-      <input name="name" placeholder="İlaç adı" value={data.name} onChange={handleChange} style={fieldStyle} />
-      <input name="activeIngredient" placeholder="Etken madde" value={data.activeIngredient} onChange={handleChange} style={fieldStyle} />
-      <select name="form" value={data.form} onChange={handleChange} style={fieldStyle}>
-        {forms.map(([value, label]) => (
-          <option key={value} value={value}>
-            {label}
-          </option>
-        ))}
-      </select>
-      <input name="strength" placeholder="Güç (500 mg)" value={data.strength} onChange={handleChange} style={fieldStyle} />
-      <button type="submit" disabled={saving}>
-        {saving ? 'Kaydediliyor...' : 'Kaydet'}
-      </button>{' '}
-      <button type="button" onClick={onCancel}>
-        İptal
-      </button>
+    <form onSubmit={handleSubmit}>
+      <h3>{medication ? 'Edit Medication' : 'New Medication'}</h3>
+
+      <div className="form-grid">
+        <Field label="Medication name" className="full">
+          <input className="input" name="name" value={data.name} onChange={handleChange} autoFocus />
+        </Field>
+        <Field label="Active ingredient" className="full">
+          <input
+            className="input"
+            name="activeIngredient"
+            value={data.activeIngredient}
+            onChange={handleChange}
+          />
+        </Field>
+        <Field label="Form">
+          <select className="select" name="form" value={data.form} onChange={handleChange}>
+            {forms.map(([value, label]) => (
+              <option key={value} value={value}>
+                {label}
+              </option>
+            ))}
+          </select>
+        </Field>
+        <Field label="Strength (e.g. 500 mg)">
+          <input className="input" name="strength" value={data.strength} onChange={handleChange} />
+        </Field>
+      </div>
+
+      <div className="form-actions">
+        <button type="button" className="btn btn-secondary" onClick={onCancel}>
+          <FiX /> Cancel
+        </button>
+        <button type="submit" className="btn btn-primary" disabled={saving}>
+          {saving ? <FiLoader className="spin" /> : <FiSave />}
+          {saving ? 'Saving...' : 'Save'}
+        </button>
+      </div>
     </form>
   )
 }
@@ -104,69 +123,86 @@ export default function MedicationsPage() {
   }
 
   const handleDelete = async (medication) => {
-    if (!window.confirm(`${medication.name} silinsin mi?`)) return
+    if (!window.confirm(`Delete ${medication.name}?`)) return
     try {
       await dispatch(deleteMedication(medication._id)).unwrap()
       toast.success('Medication deleted successfully')
     } catch {
-      // Hata bildirimi yukarıdaki useEffect tarafından gösteriliyor
+      // The error toast is shown by the useEffect above
     }
   }
 
   return (
-    <div style={{ padding: 20 }}>
+    <>
       <Navbar />
-      <h2>İlaç Kataloğu</h2>
-
-      {!formState && (
-        <div style={{ marginBottom: 16 }}>
-          <button onClick={() => setFormState({})}>Yeni ilaç</button>
+      <main className="page">
+        <div className="page-header">
+          <div>
+            <h2>Medication Catalog</h2>
+            <p>{medications.length} medications</p>
+          </div>
+          <button className="btn btn-primary" onClick={() => setFormState({})}>
+            <FiPlus /> New medication
+          </button>
         </div>
-      )}
 
-      {formState && (
-        <MedicationForm
-          key={formState.medication?._id || 'new'}
-          medication={formState.medication}
-          onSubmit={handleSave}
-          onCancel={() => setFormState(null)}
-        />
-      )}
+        {formState && (
+          <Modal onClose={() => setFormState(null)}>
+            <MedicationForm
+              key={formState.medication?._id || 'new'}
+              medication={formState.medication}
+              onSubmit={handleSave}
+              onCancel={() => setFormState(null)}
+            />
+          </Modal>
+        )}
 
-      <table border="1" cellPadding="6" style={{ borderCollapse: 'collapse', width: '100%' }}>
-        <thead>
-          <tr>
-            <th>Ad</th>
-            <th>Etken madde</th>
-            <th>Form</th>
-            <th>Güç</th>
-            <th>İşlemler</th>
-          </tr>
-        </thead>
-        <tbody>
-          {medications.map((m) => (
-            <tr key={m._id}>
-              <td>{m.name}</td>
-              <td>{m.activeIngredient}</td>
-              <td>{formLabel[m.form]}</td>
-              <td>{m.strength}</td>
-              <td>
-                <button onClick={() => setFormState({ medication: m })}>Düzenle</button>
-                <button onClick={() => handleDelete(m)} style={{ marginLeft: 4 }}>
-                  Sil
-                </button>
-              </td>
-            </tr>
-          ))}
-          {medications.length === 0 && (
-            <tr>
-              <td colSpan="5" style={{ textAlign: 'center' }}>
-                İlaç bulunamadı
-              </td>
-            </tr>
-          )}
-        </tbody>
-      </table>
-    </div>
+        <div className="card table-wrap">
+          <table className="table">
+            <thead>
+              <tr>
+                <th>Name</th>
+                <th>Active Ingredient</th>
+                <th>Form</th>
+                <th>Strength</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              {medications.map((m) => (
+                <tr key={m._id}>
+                  <td>
+                    <strong>{m.name}</strong>
+                  </td>
+                  <td>{m.activeIngredient}</td>
+                  <td>{m.form && <Badge tone="info">{formLabel[m.form]}</Badge>}</td>
+                  <td>{m.strength}</td>
+                  <td>
+                    <div className="actions">
+                      <button
+                        className="btn btn-secondary btn-sm"
+                        onClick={() => setFormState({ medication: m })}
+                      >
+                        <FiEdit2 /> Edit
+                      </button>
+                      <button className="btn btn-danger btn-sm" onClick={() => handleDelete(m)}>
+                        <FiTrash2 /> Delete
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+              ))}
+              {medications.length === 0 && (
+                <tr>
+                  <td colSpan="5" className="empty">
+                    No medications found
+                  </td>
+                </tr>
+              )}
+            </tbody>
+          </table>
+        </div>
+      </main>
+    </>
   )
 }

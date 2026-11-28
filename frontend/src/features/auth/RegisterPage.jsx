@@ -2,6 +2,8 @@ import { useState } from 'react'
 import { useDispatch, useSelector } from 'react-redux'
 import { Link, useNavigate } from 'react-router-dom'
 import toast from 'react-hot-toast'
+import { MdLocalHospital } from 'react-icons/md'
+import { FiUserPlus, FiLoader } from 'react-icons/fi'
 import Field from '../../components/Field'
 import { register } from './authSlice'
 
@@ -35,7 +37,6 @@ export default function RegisterPage() {
     }
 
     const { confirmPassword, ...rest } = form
-    // Boş alanları gönderme
     const body = Object.fromEntries(Object.entries(rest).filter(([, v]) => v !== ''))
 
     const result = await dispatch(register(body))
@@ -52,36 +53,38 @@ export default function RegisterPage() {
     <div className="auth-wrap">
       <div className="card auth-card wide">
         <div className="auth-brand">
-          <div className="logo">🏥</div>
-          <h1>Hasta Kaydı</h1>
-          <p>Bilgilerini gir, hesabını oluştur</p>
+          <div className="logo">
+            <MdLocalHospital />
+          </div>
+          <h1>Patient Registration</h1>
+          <p>Enter your details to create an account</p>
         </div>
 
         <form onSubmit={handleSubmit}>
-          <p className="section-title">Kişisel bilgiler</p>
+          <p className="section-title">Personal information</p>
           <div className="form-grid">
-            <Field label="Ad Soyad" className="full">
+            <Field label="Full name" className="full">
               <input className="input" name="fullName" value={form.fullName} onChange={handleChange} />
             </Field>
-            <Field label="TC Kimlik No">
+            <Field label="National ID">
               <input className="input" name="nationalId" value={form.nationalId} onChange={handleChange} />
             </Field>
-            <Field label="Doğum tarihi">
+            <Field label="Date of birth">
               <input className="input" type="date" name="birthDate" value={form.birthDate} onChange={handleChange} />
             </Field>
-            <Field label="Cinsiyet">
+            <Field label="Gender">
               <select className="select" name="gender" value={form.gender} onChange={handleChange}>
-                <option value="male">Erkek</option>
-                <option value="female">Kadın</option>
-                <option value="other">Diğer</option>
+                <option value="male">Male</option>
+                <option value="female">Female</option>
+                <option value="other">Other</option>
               </select>
             </Field>
-            <Field label="Telefon (opsiyonel)">
+            <Field label="Phone (optional)">
               <input className="input" name="phone" value={form.phone} onChange={handleChange} />
             </Field>
-            <Field label="Kan grubu (opsiyonel)">
+            <Field label="Blood type (optional)">
               <select className="select" name="bloodType" value={form.bloodType} onChange={handleChange}>
-                <option value="">Seçin</option>
+                <option value="">Select</option>
                 {bloodTypes.map((b) => (
                   <option key={b} value={b}>
                     {b}
@@ -89,20 +92,20 @@ export default function RegisterPage() {
                 ))}
               </select>
             </Field>
-            <Field label="Alerjiler (opsiyonel)">
+            <Field label="Allergies (optional)">
               <input className="input" name="allergies" value={form.allergies} onChange={handleChange} />
             </Field>
           </div>
 
-          <p className="section-title">Hesap bilgileri</p>
+          <p className="section-title">Account information</p>
           <div className="form-grid">
-            <Field label="Kullanıcı adı" className="full">
+            <Field label="Username" className="full">
               <input className="input" name="username" value={form.username} onChange={handleChange} />
             </Field>
-            <Field label="Şifre (en az 6 karakter)">
+            <Field label="Password (at least 6 characters)">
               <input className="input" type="password" name="password" value={form.password} onChange={handleChange} />
             </Field>
-            <Field label="Şifre tekrar">
+            <Field label="Confirm password">
               <input
                 className="input"
                 type="password"
@@ -114,12 +117,13 @@ export default function RegisterPage() {
           </div>
 
           <button className="btn btn-primary btn-block" type="submit" disabled={loading}>
-            {loading ? 'Kaydediliyor...' : 'Kayıt ol'}
+            {loading ? <FiLoader className="spin" /> : <FiUserPlus />}
+            {loading ? 'Saving...' : 'Register'}
           </button>
         </form>
 
         <p className="auth-footer">
-          Zaten hesabın var mı? <Link to="/login">Giriş yap</Link>
+          Already have an account? <Link to="/login">Sign in</Link>
         </p>
       </div>
     </div>

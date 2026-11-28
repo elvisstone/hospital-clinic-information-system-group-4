@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useDispatch, useSelector } from 'react-redux'
 import toast from 'react-hot-toast'
+import { FiPlus, FiCheck, FiUserX, FiX, FiTrash2 } from 'react-icons/fi'
 import Navbar from '../../components/Navbar'
 import Modal from '../../components/Modal'
 import Badge from '../../components/Badge'
@@ -43,7 +44,7 @@ export default function AppointmentsPage() {
   const canPickPatient = isAdmin || role === 'receptionist'
   const showPatientCol = !isPatient
   const showDoctorCol = !isDoctor
-  const title = canPickPatient ? 'Randevular' : 'Randevularım'
+  const title = canPickPatient ? 'Appointments' : 'My Appointments'
 
   useEffect(() => {
     dispatch(fetchAppointments())
@@ -68,17 +69,17 @@ export default function AppointmentsPage() {
       await dispatch(updateAppointment({ id: appointment._id, status })).unwrap()
       toast.success('Appointment updated successfully')
     } catch {
-      // Hata bildirimi yukarıdaki useEffect tarafından gösteriliyor
+      
     }
   }
 
   const handleDelete = async (appointment) => {
-    if (!window.confirm('Bu randevu silinsin mi?')) return
+    if (!window.confirm('Delete this appointment?')) return
     try {
       await dispatch(deleteAppointment(appointment._id)).unwrap()
       toast.success('Appointment deleted successfully')
     } catch {
-      // Hata bildirimi yukarıdaki useEffect tarafından gösteriliyor
+      
     }
   }
 
@@ -95,7 +96,7 @@ export default function AppointmentsPage() {
           </div>
           {canBook && (
             <button className="btn btn-primary" onClick={() => setShowForm(true)}>
-              + Yeni randevu
+              <FiPlus /> New appointment
             </button>
           )}
         </div>
@@ -115,13 +116,13 @@ export default function AppointmentsPage() {
           <table className="table">
             <thead>
               <tr>
-                <th>Tarih</th>
-                {showPatientCol && <th>Hasta</th>}
-                {showDoctorCol && <th>Doktor</th>}
-                {showDoctorCol && <th>Branş</th>}
-                <th>Sebep</th>
-                <th>Durum</th>
-                <th>İşlemler</th>
+                <th>Date</th>
+                {showPatientCol && <th>Patient</th>}
+                {showDoctorCol && <th>Doctor</th>}
+                {showDoctorCol && <th>Specialty</th>}
+                <th>Reason</th>
+                <th>Status</th>
+                <th>Actions</th>
               </tr>
             </thead>
             <tbody>
@@ -147,7 +148,7 @@ export default function AppointmentsPage() {
                             className="btn btn-secondary btn-sm"
                             onClick={() => changeStatus(a, 'completed')}
                           >
-                            Tamamla
+                            <FiCheck /> Complete
                           </button>
                         )}
                         {!isPatient && a.status === 'scheduled' && (
@@ -155,7 +156,7 @@ export default function AppointmentsPage() {
                             className="btn btn-secondary btn-sm"
                             onClick={() => changeStatus(a, 'no-show')}
                           >
-                            Gelmedi
+                            <FiUserX /> No-show
                           </button>
                         )}
                         {a.status === 'scheduled' && (
@@ -163,12 +164,12 @@ export default function AppointmentsPage() {
                             className="btn btn-danger btn-sm"
                             onClick={() => changeStatus(a, 'cancelled')}
                           >
-                            İptal et
+                            <FiX /> Cancel
                           </button>
                         )}
                         {isAdmin && (
                           <button className="btn btn-danger btn-sm" onClick={() => handleDelete(a)}>
-                            Sil
+                            <FiTrash2 /> Delete
                           </button>
                         )}
                         {!open && !isAdmin && <span>-</span>}
@@ -180,14 +181,14 @@ export default function AppointmentsPage() {
               {loading && items.length === 0 && (
                 <tr>
                   <td colSpan={colCount} className="empty">
-                    Yükleniyor...
+                    Loading...
                   </td>
                 </tr>
               )}
               {!loading && items.length === 0 && (
                 <tr>
                   <td colSpan={colCount} className="empty">
-                    Randevu bulunamadı
+                    No appointments found
                   </td>
                 </tr>
               )}

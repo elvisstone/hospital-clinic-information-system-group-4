@@ -2,6 +2,8 @@ import { useState } from 'react'
 import { useDispatch, useSelector } from 'react-redux'
 import { Link, useNavigate } from 'react-router-dom'
 import toast from 'react-hot-toast'
+import { MdLocalHospital } from 'react-icons/md'
+import { FiLogIn, FiLoader } from 'react-icons/fi'
 import Field from '../../components/Field'
 import { login } from './authSlice'
 
@@ -27,13 +29,15 @@ export default function LoginPage() {
     <div className="auth-wrap">
       <div className="card auth-card">
         <div className="auth-brand">
-          <div className="logo">🏥</div>
-          <h1>Hastane Bilgi Sistemi</h1>
-          <p>Hesabınla giriş yap</p>
+          <div className="logo">
+            <MdLocalHospital />
+          </div>
+          <h1>Hospital Information System</h1>
+          <p>Sign in to your account</p>
         </div>
 
         <form onSubmit={handleSubmit}>
-          <Field label="Kullanıcı adı">
+          <Field label="Username">
             <input
               className="input"
               value={username}
@@ -41,7 +45,7 @@ export default function LoginPage() {
               autoFocus
             />
           </Field>
-          <Field label="Şifre">
+          <Field label="Password">
             <input
               className="input"
               type="password"
@@ -50,12 +54,13 @@ export default function LoginPage() {
             />
           </Field>
           <button className="btn btn-primary btn-block" type="submit" disabled={loading}>
-            {loading ? 'Giriş yapılıyor...' : 'Giriş yap'}
+            {loading ? <FiLoader className="spin" /> : <FiLogIn />}
+            {loading ? 'Signing in...' : 'Sign in'}
           </button>
         </form>
 
         <p className="auth-footer">
-          Hesabın yok mu? <Link to="/register">Kayıt ol</Link>
+          Don't have an account? <Link to="/register">Register</Link>
         </p>
       </div>
     </div>

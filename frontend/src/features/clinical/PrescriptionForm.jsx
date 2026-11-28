@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import toast from 'react-hot-toast'
+import { FiPlus, FiTrash2, FiSave, FiX, FiLoader } from 'react-icons/fi'
 
 const emptyItem = { medication: '', dose: '', frequency: '', duration: '' }
 
@@ -41,20 +42,18 @@ export default function PrescriptionForm({ prescription, medications, onSubmit, 
   }
 
   return (
-    <form
-      onSubmit={handleSubmit}
-      style={{ border: '1px solid #ccc', padding: 16, marginBottom: 16, maxWidth: 640 }}
-    >
-      <h3>{prescription ? 'Reçeteyi Düzenle' : 'Yeni Reçete'}</h3>
+    <form onSubmit={handleSubmit}>
+      <h3>{prescription ? 'Edit Prescription' : 'New Prescription'}</h3>
 
+      <p className="section-title">Medications</p>
       {items.map((item, index) => (
-        <div key={index} style={{ display: 'flex', gap: 6, marginBottom: 8 }}>
+        <div key={index} className="rx-row">
           <select
+            className="select"
             value={item.medication}
             onChange={(e) => updateItem(index, 'medication', e.target.value)}
-            style={{ flex: 2 }}
           >
-            <option value="">İlaç seçin</option>
+            <option value="">Select medication</option>
             {medications.map((m) => (
               <option key={m._id} value={m._id}>
                 {m.name}
@@ -63,48 +62,62 @@ export default function PrescriptionForm({ prescription, medications, onSubmit, 
             ))}
           </select>
           <input
-            placeholder="Doz (1 tablet)"
+            className="input"
+            placeholder="Dose (1 tablet)"
             value={item.dose}
             onChange={(e) => updateItem(index, 'dose', e.target.value)}
-            style={{ flex: 1 }}
           />
           <input
-            placeholder="Sıklık (günde 2)"
+            className="input"
+            placeholder="Frequency (twice daily)"
             value={item.frequency}
             onChange={(e) => updateItem(index, 'frequency', e.target.value)}
-            style={{ flex: 1 }}
           />
           <input
-            placeholder="Süre (7 gün)"
+            className="input"
+            placeholder="Duration (7 days)"
             value={item.duration}
             onChange={(e) => updateItem(index, 'duration', e.target.value)}
-            style={{ flex: 1 }}
           />
-          {items.length > 1 && (
-            <button type="button" onClick={() => removeItem(index)}>
-              Sil
+          {items.length > 1 ? (
+            <button
+              type="button"
+              className="btn btn-danger btn-icon"
+              onClick={() => removeItem(index)}
+              title="Remove medication"
+              aria-label="Remove medication"
+            >
+              <FiTrash2 />
             </button>
+          ) : (
+            <span />
           )}
         </div>
       ))}
 
-      <button type="button" onClick={addItem} style={{ marginBottom: 8 }}>
-        + İlaç ekle
+      <button type="button" className="btn btn-secondary btn-sm" onClick={addItem}>
+        <FiPlus /> Add medication
       </button>
 
+      <p className="section-title" style={{ marginTop: 20 }}>
+        Note
+      </p>
       <input
-        placeholder="Reçete notu (opsiyonel)"
+        className="input"
+        placeholder="Prescription note (optional)"
         value={notes}
         onChange={(e) => setNotes(e.target.value)}
-        style={{ display: 'block', width: '100%', marginBottom: 8 }}
       />
 
-      <button type="submit" disabled={saving}>
-        {saving ? 'Kaydediliyor...' : 'Kaydet'}
-      </button>{' '}
-      <button type="button" onClick={onCancel}>
-        İptal
-      </button>
+      <div className="form-actions" style={{ marginTop: 20 }}>
+        <button type="button" className="btn btn-secondary" onClick={onCancel}>
+          <FiX /> Cancel
+        </button>
+        <button type="submit" className="btn btn-primary" disabled={saving}>
+          {saving ? <FiLoader className="spin" /> : <FiSave />}
+          {saving ? 'Saving...' : 'Save'}
+        </button>
+      </div>
     </form>
   )
 }

@@ -10,7 +10,6 @@ const thunk = (type, request, fallback) =>
     }
   })
 
-// Muayene kayıtları
 export const fetchRecords = thunk(
   'fetchRecords',
   async () => (await api.get('/medical-records')).data,
@@ -35,7 +34,6 @@ export const deleteRecord = thunk(
   'Medical record could not be deleted'
 )
 
-// Reçeteler
 export const fetchPrescriptions = thunk(
   'fetchPrescriptions',
   async () => (await api.get('/prescriptions')).data,
@@ -52,7 +50,6 @@ export const updatePrescription = thunk(
   'Prescription could not be updated'
 )
 
-// İlaç kataloğu
 export const fetchMedications = thunk(
   'fetchMedications',
   async () => (await api.get('/medications')).data,
@@ -129,7 +126,6 @@ const clinicalSlice = createSlice({
       .addCase(deleteMedication.fulfilled, (state, action) => {
         state.medications = state.medications.filter((m) => m._id !== action.payload)
       })
-      // Kaydetme (create) hataları formda gösterilir, diğer hatalar sayfada pop-up olur
       .addMatcher(
         (action) =>
           action.type.startsWith('clinical/') &&

@@ -3,7 +3,6 @@ import toast from 'react-hot-toast'
 import api from '../../api/axios'
 import Field from '../../components/Field'
 
-// Bugünün tarihi (yerel saat), geçmiş günleri engellemek için
 const todayLocal = () =>
   new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10)
 
@@ -29,7 +28,6 @@ export default function AppointmentForm({ doctors, canPickPatient, onSubmit, onC
       .catch(() => toast.error('Patients could not be loaded'))
   }, [canPickPatient])
 
-  // Doktor ve tarih seçilince boş saatleri getir
   useEffect(() => {
     if (!form.doctor || !form.date) return
     let ignore = false
@@ -83,12 +81,12 @@ export default function AppointmentForm({ doctors, canPickPatient, onSubmit, onC
 
   return (
     <form onSubmit={handleSubmit}>
-      <h3>Yeni Randevu</h3>
+      <h3>New Appointment</h3>
 
       {canPickPatient && (
         <Field label="Hasta">
           <select className="select" name="patient" value={form.patient} onChange={handleChange}>
-            <option value="">Hasta seçin</option>
+            <option value="">Select patient</option>
             {patients.map((p) => (
               <option key={p._id} value={p._id}>
                 {p.fullName} ({p.nationalId})
@@ -100,7 +98,7 @@ export default function AppointmentForm({ doctors, canPickPatient, onSubmit, onC
 
       <Field label="Doktor">
         <select className="select" name="doctor" value={form.doctor} onChange={handleChange}>
-          <option value="">Doktor seçin</option>
+          <option value="">Select doctor</option>
           {doctors.map((d) => (
             <option key={d._id} value={d._id}>
               {d.fullName} - {d.specialty}
@@ -131,12 +129,12 @@ export default function AppointmentForm({ doctors, canPickPatient, onSubmit, onC
           >
             <option value="">
               {!form.doctor || !form.date
-                ? 'Önce doktor ve tarih seçin'
+                ? 'Select a doctor and date first'
                 : slotsLoading
-                ? 'Saatler yükleniyor...'
+                ? 'Loading times...'
                 : slots.length
-                ? 'Saat seçin'
-                : 'Bu gün için uygun saat yok'}
+                ? 'Select a time'
+                : 'No available times for this day'}
             </option>
             {slots.map((s) => (
               <option key={s} value={s}>
@@ -147,16 +145,16 @@ export default function AppointmentForm({ doctors, canPickPatient, onSubmit, onC
         </Field>
       </div>
 
-      <Field label="Şikayet / sebep (opsiyonel)">
+      <Field label="Complaint / reason (optional)">
         <input className="input" name="reason" value={form.reason} onChange={handleChange} />
       </Field>
 
       <div className="form-actions">
         <button type="button" className="btn btn-secondary" onClick={onCancel}>
-          İptal
+          Cancel
         </button>
         <button type="submit" className="btn btn-primary" disabled={saving}>
-          {saving ? 'Kaydediliyor...' : 'Randevu al'}
+          {saving ? 'Saving...' : 'Book appointment'}
         </button>
       </div>
     </form>

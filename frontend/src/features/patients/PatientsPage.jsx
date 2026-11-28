@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useDispatch, useSelector } from 'react-redux'
 import toast from 'react-hot-toast'
+import { FiPlus, FiEdit2, FiTrash2, FiSearch } from 'react-icons/fi'
 import Navbar from '../../components/Navbar'
 import Modal from '../../components/Modal'
 import Badge from '../../components/Badge'
@@ -13,7 +14,7 @@ import {
 } from './patientsSlice'
 import PatientForm from './PatientForm'
 
-const genderLabels = { male: 'Erkek', female: 'Kadın', other: 'Diğer' }
+const genderLabels = { male: 'Male', female: 'Female', other: 'Other' }
 
 export default function PatientsPage() {
   const dispatch = useDispatch()
@@ -30,13 +31,13 @@ export default function PatientsPage() {
   const canAdd = isAdmin || user?.role === 'receptionist'
   const canEdit = isAdmin || isDoctor || isPatient
 
-  // Arama kutusu değişince kısa bir gecikmeyle listeyi yenile
+  // Refresh the list shortly after the search box changes
   useEffect(() => {
     const t = setTimeout(() => dispatch(fetchPatients(search)), 300)
     return () => clearTimeout(t)
   }, [search, dispatch])
 
-  // Liste ve silme hatalarını pop-up olarak göster
+  // Show list and delete errors as a toast
   useEffect(() => {
     if (error) {
       toast.error(error)
@@ -71,16 +72,16 @@ export default function PatientsPage() {
   }
 
   const handleDelete = async (patient) => {
-    if (!window.confirm(`${patient.fullName} silinsin mi?`)) return
+    if (!window.confirm(`Delete ${patient.fullName}?`)) return
     try {
       await dispatch(deletePatient(patient._id)).unwrap()
       toast.success('Patient deleted successfully')
     } catch {
-      // Hata bildirimi yukarıdaki useEffect tarafından gösteriliyor
+      // The error toast is shown by the useEffect above
     }
   }
 
-  const title = isPatient ? 'Profilim' : isDoctor ? 'Hastalarım' : 'Hastalar'
+  const title = isPatient ? 'My Profile' : isDoctor ? 'My Patients' : 'Patients'
 
   return (
     <>
@@ -89,21 +90,24 @@ export default function PatientsPage() {
         <div className="page-header">
           <div>
             <h2>{title}</h2>
-            {!isPatient && <p>{items.length} kayıt</p>}
+            {!isPatient && <p>{items.length} records</p>}
           </div>
 
           {!isPatient && (
             <div className="toolbar">
-              <input
-                className="input"
-                style={{ width: 260 }}
-                placeholder="Ad veya TC ile ara"
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-              />
+              <div className="search-box">
+                <FiSearch />
+                <input
+                  className="input"
+                  style={{ width: 260 }}
+                  placeholder="Search by name or ID"
+                  value={search}
+                  onChange={(e) => setSearch(e.target.value)}
+                />
+              </div>
               {canAdd && (
                 <button className="btn btn-primary" onClick={openAdd}>
-                  + Yeni hasta
+                  <FiPlus /> New patient
                 </button>
               )}
             </div>
@@ -126,14 +130,14 @@ export default function PatientsPage() {
           <table className="table">
             <thead>
               <tr>
-                <th>Ad Soyad</th>
-                <th>TC No</th>
-                <th>Doğum Tarihi</th>
-                <th>Cinsiyet</th>
-                <th>Telefon</th>
-                <th>Kan Grubu</th>
-                <th>Alerjiler</th>
-                <th>İşlemler</th>
+                <th>Full Name</th>
+                <th>National ID</th>
+                <th>Date of Birth</th>
+                <th>Gender</th>
+                <th>Phone</th>
+                <th>Blood Type</th>
+                <th>Allergies</th>
+                <th>Actions</th>
               </tr>
             </thead>
             <tbody>
@@ -152,12 +156,12 @@ export default function PatientsPage() {
                     <div className="actions">
                       {canEdit && (
                         <button className="btn btn-secondary btn-sm" onClick={() => openEdit(p)}>
-                          Düzenle
+                          <FiEdit2 /> Edit
                         </button>
                       )}
                       {isAdmin && (
                         <button className="btn btn-danger btn-sm" onClick={() => handleDelete(p)}>
-                          Sil
+                          <FiTrash2 /> Delete
                         </button>
                       )}
                       {!canEdit && !isAdmin && <span>-</span>}
@@ -168,14 +172,14 @@ export default function PatientsPage() {
               {loading && items.length === 0 && (
                 <tr>
                   <td colSpan="8" className="empty">
-                    Yükleniyor...
+                    Loading...
                   </td>
                 </tr>
               )}
               {!loading && items.length === 0 && (
                 <tr>
                   <td colSpan="8" className="empty">
-                    Kayıt bulunamadı
+                    No records found
                   </td>
                 </tr>
               )}

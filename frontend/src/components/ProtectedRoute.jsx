@@ -7,7 +7,7 @@ export default function ProtectedRoute({ children, roles }) {
   if (!token) return <Navigate to="/login" replace />
 
   if (roles && !roles.includes(user?.role)) {
-    return <p style={{ padding: 20 }}>Bu sayfa için yetkiniz yok.</p>
+    return <p style={{ padding: 20 }}>You do not have permission to view this page.</p>
   }
 
   return children
