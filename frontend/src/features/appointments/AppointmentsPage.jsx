@@ -16,11 +16,11 @@ import {
 } from './appointmentsSlice'
 
 const statusInfo = {
-  scheduled: { label: 'Planlandı', tone: 'info' },
-  'in-progress': { label: 'Devam ediyor', tone: 'warning' },
-  completed: { label: 'Tamamlandı', tone: 'success' },
-  cancelled: { label: 'İptal edildi', tone: 'muted' },
-  'no-show': { label: 'Gelmedi', tone: 'danger' },
+  scheduled: { label: 'Scheduled', tone: 'info' },
+  'in-progress': { label: 'In-progress', tone: 'warning' },
+  completed: { label: 'Completed', tone: 'success' },
+  cancelled: { label: 'Cancelled', tone: 'muted' },
+  'no-show': { label: 'No-show', tone: 'danger' },
 }
 
 const formatDate = (value) =>
