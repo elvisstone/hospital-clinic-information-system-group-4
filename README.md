@@ -41,7 +41,7 @@ users, patients, doctors, departments, schedules, appointments, medicalrecords, 
 
 ## Deployment
 
-Deployed on a Linux virtual machine: **http://SERVER-IP**
+Deployed on a Linux virtual machine (AWS EC2): **http://56.228.145.111**
 
 ## Team
 
