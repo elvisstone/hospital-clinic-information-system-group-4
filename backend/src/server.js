@@ -27,7 +27,6 @@ app.use('/api/medications', medicationRoutes);
 app.use('/api/medical-records', medicalRecordRoutes);
 app.use('/api/prescriptions', prescriptionRoutes);
 
-// Hata yakalayıcı (route'lardan sonra gelmeli)
 app.use((err, req, res, next) => {
   if (err.code === 11000) {
     const field = Object.keys(err.keyPattern || {})[0];

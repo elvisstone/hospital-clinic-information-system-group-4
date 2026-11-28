@@ -8,20 +8,16 @@ import Prescription from '../models/Prescription.js';
 
 const router = Router();
 
-// Tüm route'lar giriş gerektirir
 router.use(protect);
 
-// Giriş yapan patient rolü bu kayda sahip mi?
 const isOwnRecord = (req, id) =>
   req.user.role === 'patient' && req.user.patient && String(req.user.patient) === String(id);
 
-// Giriş yapan doktorun bu hastayla randevusu var mı?
 async function doctorHasPatient(req, patientId) {
   if (req.user.role !== 'doctor' || !req.user.doctor) return false;
   return Boolean(await Appointment.exists({ doctor: req.user.doctor, patient: patientId }));
 }
 
-// Listele
 router.get('/', async (req, res) => {
   const { role } = req.user;
 
@@ -51,7 +47,6 @@ router.get('/', async (req, res) => {
   res.json(patients);
 });
 
-// Tek hasta
 router.get('/:id', async (req, res) => {
   if (req.user.role === 'patient' && !isOwnRecord(req, req.params.id)) {
     return res.status(403).json({ message: 'You can only view your own record' });
@@ -60,17 +55,15 @@ router.get('/:id', async (req, res) => {
     return res.status(403).json({ message: 'You can only view patients with your appointments' });
   }
   const patient = await Patient.findById(req.params.id);
-  if (!patient) return res.status(404).json({ message: 'Hasta bulunamadı' });
+  if (!patient) return res.status(404).json({ message: 'Patient not found' });
   res.json(patient);
 });
 
-// Ekle (admin, receptionist)
 router.post('/', authorize('admin', 'receptionist'), async (req, res) => {
   const patient = await Patient.create(req.body);
   res.status(201).json(patient);
 });
 
-// Güncelle (admin; doctor kendi hastalarını; patient sadece kendi telefonu ve alerjileri)
 router.put('/:id', authorize('admin', 'doctor', 'patient'), async (req, res) => {
   let update = req.body;
 
@@ -92,21 +85,20 @@ router.put('/:id', authorize('admin', 'doctor', 'patient'), async (req, res) => 
     new: true,
     runValidators: true,
   });
-  if (!patient) return res.status(404).json({ message: 'Hasta bulunamadı' });
+  if (!patient) return res.status(404).json({ message: 'Patient not found' });
   res.json(patient);
 });
 
-// Sil (sadece admin)
 router.delete('/:id', authorize('admin'), async (req, res) => {
   const patient = await Patient.findByIdAndDelete(req.params.id);
-  if (!patient) return res.status(404).json({ message: 'Hasta bulunamadı' });
+  if (!patient) return res.status(404).json({ message: 'Patient not found' });
 
   await Appointment.deleteMany({ patient: patient._id });
   await User.deleteMany({ patient: patient._id });
   await MedicalRecord.deleteMany({ patient: patient._id });
   await Prescription.deleteMany({ patient: patient._id });
 
-  res.json({ message: 'Hasta silindi' });
+  res.json({ message: 'Patient deleted' });
 });
 
 export default router;

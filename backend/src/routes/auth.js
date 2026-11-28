@@ -27,7 +27,7 @@ router.post('/register', async (req, res) => {
   if (await User.findOne({ username: username.trim() })) {
     return res.status(409).json({ message: 'This username is already taken' });
   }
-  // Var olan bir hasta kaydı başkası tarafından sahiplenilemesin
+  
   if (await Patient.findOne({ nationalId: nationalId.trim() })) {
     return res.status(409).json({
       message: 'A patient with this national ID already exists. Please contact the hospital.',
@@ -45,7 +45,6 @@ router.post('/register', async (req, res) => {
   });
 
   try {
-    // Rol istemciden alınmaz, kayıt olan herkes patient olur
     await User.create({
       username: username.trim(),
       password,
@@ -65,13 +64,13 @@ router.post('/login', async (req, res) => {
   const { username, password } = req.body;
 
   if (typeof username !== 'string' || typeof password !== 'string') {
-    return res.status(400).json({ message: 'Kullanıcı adı ve şifre gerekli' });
+    return res.status(400).json({ message: 'Username and password are required' });
   }
 
   const user = await User.findOne({ username });
 
   if (!user || !(await user.comparePassword(password))) {
-    return res.status(401).json({ message: 'Kullanıcı adı veya şifre hatalı' });
+    return res.status(401).json({ message: 'Invalid username or password' });
   }
 
   let doctorId;

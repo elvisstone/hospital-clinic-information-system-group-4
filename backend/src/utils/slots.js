@@ -1,14 +1,13 @@
 import Schedule from '../models/Schedule.js';
 import Appointment from '../models/Appointment.js';
 
-const TZ = '+03:00'; // Europe/Istanbul
+const TZ = '+03:00'; 
 
 const toMinutes = (t) => {
   const [h, m] = t.split(':').map(Number);
   return h * 60 + m;
 };
 
-// dateStr: "YYYY-MM-DD". Boş saatleri ISO metin dizisi olarak döndürür, tarih geçersizse null.
 export async function getSlots(doctorId, dateStr) {
   if (typeof dateStr !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) return null;
 

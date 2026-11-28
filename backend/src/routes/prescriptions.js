@@ -47,7 +47,6 @@ const format = (p) => {
 
 const text = (v) => (typeof v === 'string' && v.trim() ? v.trim() : undefined);
 
-// Gelen ilaç satırlarını doğrular ve temizler, geçersizse null döner
 function cleanItems(items) {
   if (!Array.isArray(items) || items.length === 0) return null;
   const cleaned = [];
@@ -68,7 +67,6 @@ async function medicationsExist(items) {
   return (await Medication.countDocuments({ _id: { $in: ids } })) === ids.length;
 }
 
-// Listele (admin hepsi, doctor kendi yazdıkları, patient kendi reçeteleri)
 router.get('/', authorize('admin', 'doctor', 'patient'), async (req, res) => {
   const filter = scope(req);
   if (!filter) return res.json([]);
@@ -76,7 +74,6 @@ router.get('/', authorize('admin', 'doctor', 'patient'), async (req, res) => {
   res.json(items.map(format));
 });
 
-// Reçete yaz (sadece doctor, kendi muayene kaydı için)
 router.post('/', authorize('doctor'), async (req, res) => {
   const { medicalRecord } = req.body;
   const items = cleanItems(req.body.items);
@@ -114,7 +111,6 @@ router.post('/', authorize('doctor'), async (req, res) => {
   res.status(201).json(format(prescription));
 });
 
-// Güncelle (sadece doctor, kendi reçetesi)
 router.put('/:id', authorize('doctor'), async (req, res) => {
   const prescription = await Prescription.findById(req.params.id);
   if (!prescription) return res.status(404).json({ message: 'Prescription not found' });
@@ -142,7 +138,6 @@ router.put('/:id', authorize('doctor'), async (req, res) => {
   res.json(format(prescription));
 });
 
-// Sil (sadece admin)
 router.delete('/:id', authorize('admin'), async (req, res) => {
   const prescription = await Prescription.findByIdAndDelete(req.params.id);
   if (!prescription) return res.status(404).json({ message: 'Prescription not found' });

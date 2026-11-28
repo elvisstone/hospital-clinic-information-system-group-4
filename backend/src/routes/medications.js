@@ -15,7 +15,6 @@ const pick = (body) => {
   return data;
 };
 
-// Admin yönetir, doktor reçete yazarken seçer
 router.get('/', authorize('admin', 'doctor'), async (req, res) => {
   res.json(await Medication.find().sort({ name: 1 }));
 });

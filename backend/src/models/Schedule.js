@@ -5,7 +5,7 @@ const timeRegex = /^([01]\d|2[0-3]):[0-5]\d$/;
 const scheduleSchema = new mongoose.Schema(
   {
     doctor: { type: mongoose.Schema.Types.ObjectId, ref: 'Doctor', required: true },
-    dayOfWeek: { type: Number, min: 0, max: 6, required: true }, // 0 = Pazar, 1 = Pazartesi ...
+    dayOfWeek: { type: Number, min: 0, max: 6, required: true }, 
     startTime: { type: String, required: true, match: timeRegex },
     endTime: { type: String, required: true, match: timeRegex },
     slotMinutes: { type: Number, default: 30, min: 5, max: 120 },
@@ -13,7 +13,6 @@ const scheduleSchema = new mongoose.Schema(
   { timestamps: true }
 );
 
-// Bir doktorun bir güne tek çalışma kaydı olur
 scheduleSchema.index({ doctor: 1, dayOfWeek: 1 }, { unique: true });
 
 scheduleSchema.pre('validate', function () {

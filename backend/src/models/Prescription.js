@@ -13,7 +13,7 @@ const prescriptionSchema = new mongoose.Schema(
       type: mongoose.Schema.Types.ObjectId,
       ref: 'MedicalRecord',
       required: true,
-      unique: true, // bir muayeneye tek reçete
+      unique: true, 
     },
     patient: { type: mongoose.Schema.Types.ObjectId, ref: 'Patient', required: true },
     doctor: { type: mongoose.Schema.Types.ObjectId, ref: 'Doctor', required: true },

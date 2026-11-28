@@ -9,13 +9,13 @@ export function protect(req, res, next) {
     req.user = jwt.verify(token, process.env.JWT_SECRET);
     next();
   } catch {
-    res.status(401).json({ message: 'Geçersiz veya süresi dolmuş token' });
+    res.status(401).json({ message: 'Invalid or expired token' });
   }
 }
 
 export const authorize = (...roles) => (req, res, next) => {
   if (!roles.includes(req.user.role)) {
-    return res.status(403).json({ message: 'Bu işlem için yetkiniz yok' });
+    return res.status(403).json({ message: 'You do not have permission to perform this action' });
   }
   next();
 };
